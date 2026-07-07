@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "vehicle": {
+      "title": "Vehicle",
+      "description": "Thông tin dòng xe Toyota",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "coverImageUrl": { "type": "string" },
+        "status": { "type": "string" },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "coverImageUrl", "status", "displayOrder"]
+    },
+    "album": {
+      "title": "Album",
+      "description": "Thư mục album của dòng xe",
+      "type": "object",
+      "properties": {
+        "vehicleId": { "type": "string" },
+        "catalogType": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "coverImageUrl": { "type": "string" },
+        "displayOrder": { "type": "number" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vehicleId", "catalogType", "name", "description", "coverImageUrl", "displayOrder", "status"]
+    },
+    "image": {
+      "title": "Image",
+      "description": "Hình ảnh chi tiết trong album",
+      "type": "object",
+      "properties": {
+        "vehicleId": { "type": "string" },
+        "catalogType": { "type": "string" },
+        "albumIds": { "type": "array" },
+        "title": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "tags": { "type": "array" },
+        "color": { "type": "string" },
+        "version": { "type": "string" },
+        "note": { "type": "string" },
+        "status": { "type": "string" },
+        "visibility": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vehicleId", "catalogType", "albumIds", "title", "imageUrl", "thumbnailUrl", "tags", "color", "version", "note", "status", "visibility"]
+    },
+    "user": {
+      "title": "User",
+      "description": "Người dùng / Quản trị viên hệ thống",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string" },
+        "status": { "type": "string" },
+        "companyId": { "type": "string" },
+        "companyCode": { "type": "string" },
+        "companyName": { "type": "string" },
+        "phone": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "status"]
+    },
+    "company": {
+      "title": "Company",
+      "description": "Đơn vị / Công ty sử dụng hệ thống",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "fullName": { "type": "string" },
+        "address": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "hotline": { "type": "string" },
+        "zaloUrl": { "type": "string" },
+        "status": { "type": "string" },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "fullName", "address", "logoUrl", "hotline", "zaloUrl", "status", "displayOrder"]
+    },
+    "sharedCollection": {
+      "title": "SharedCollection",
+      "description": "Danh sách các ảnh được thiết lập chia sẻ công khai qua link Zalo",
+      "type": "object",
+      "properties": {
+        "shareId": { "type": "string" },
+        "title": { "type": "string" },
+        "vehicleId": { "type": "string" },
+        "vehicleName": { "type": "string" },
+        "albumId": { "type": "string" },
+        "albumName": { "type": "string" },
+        "imageIds": { "type": "array" },
+        "images": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "createdByEmail": { "type": "string" },
+        "consultantName": { "type": "string" },
+        "consultantPhone": { "type": "string" },
+        "consultantEmail": { "type": "string" },
+        "shareMode": { "type": "string" },
+        "companyId": { "type": "string" },
+        "companyCode": { "type": "string" },
+        "companyName": { "type": "string" },
+        "companyLogoUrl": { "type": "string" },
+        "companyAddress": { "type": "string" },
+        "companyHotline": { "type": "string" },
+        "companyZaloUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["shareId", "title", "imageIds", "images", "createdBy", "createdByEmail", "createdAt", "expiresAt", "isActive"]
+    },
+    "deletedUser": {
+      "title": "DeletedUser",
+      "description": "Lịch sử lưu trữ cấu trúc tài khoản đã bị xóa an toàn",
+      "type": "object",
+      "properties": {
+        "originalUid": { "type": "string" },
+        "originalUserDocId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string" },
+        "companyId": { "type": "string" },
+        "companyCode": { "type": "string" },
+        "companyName": { "type": "string" },
+        "statusBeforeDeletion": { "type": "string" },
+        "isActiveBeforeDeletion": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedByUid": { "type": "string" },
+        "deletedByEmail": { "type": "string" },
+        "imageCount": { "type": "number" },
+        "albumCount": { "type": "number" },
+        "shareCount": { "type": "number" },
+        "reason": { "type": "string" },
+        "source": { "type": "string" },
+        "originalProfile": { "type": "object" }
+      },
+      "required": ["email", "displayName", "role", "deletedAt", "deletedByEmail"]
+    }
+  },
+  "firestore": {
+    "vehicles/{vehicleId}": {
+      "schema": "vehicle",
+      "description": "Toyota vehicles list"
+    },
+    "albums/{albumId}": {
+      "schema": "album",
+      "description": "Toyota albums of individual vehicles"
+    },
+    "images/{imageId}": {
+      "schema": "image",
+      "description": "All detailed images of vehicles or accessories"
+    },
+    "users/{userId}": {
+      "schema": "user",
+      "description": "Admin Users"
+    },
+    "companies/{companyId}": {
+      "schema": "company",
+      "description": "Companies / Units using the app"
+    },
+    "sharedCollections/{shareId}": {
+      "schema": "sharedCollection",
+      "description": "Public photo gallery links shared on Zalo"
+    },
+    "deletedUsers/{archiveId}": {
+      "schema": "deletedUser",
+      "description": "Archived files of deleted user profiles"
+    }
+  }
+}

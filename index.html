@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Toyota Hà Đông Photo Gallery</title>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#e60012" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="THD Gallery" />
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then(reg => {
+              console.log('Service worker registered successfully!', reg.scope);
+              
+              // Watch for updates across the life cycle
+              reg.onupdatefound = () => {
+                const installingWorker = reg.installing;
+                if (installingWorker) {
+                  installingWorker.onstatechange = () => {
+                    if (installingWorker.state === 'installed') {
+                      if (navigator.serviceWorker.controller) {
+                        console.log('New app version detected. Dispatching sw-update-found.');
+                        window.dispatchEvent(new CustomEvent('sw-update-found'));
+                      }
+                    }
+                  };
+                }
+              };
+            })
+            .catch(err => console.log('Service worker registration failed:', err));
+
+          // Force check sw.js updates periodically
+          navigator.serviceWorker.ready.then(reg => {
+            setInterval(() => {
+              reg.update();
+            }, 60000);
+          });
+        });
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

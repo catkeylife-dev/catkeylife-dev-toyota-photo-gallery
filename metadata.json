@@ -1,0 +1,6 @@
+{
+  "name": "Toyota Hà Đông Photo Gallery",
+  "description": "Hệ thống quản lý và tra cứu thư viện ảnh xe, ảnh phụ kiện chính hãng tại Toyota Hà Đông.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

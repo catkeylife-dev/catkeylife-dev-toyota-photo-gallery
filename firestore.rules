@@ -1,0 +1,192 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- REUSABLE SECURITY HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasEmail() {
+      return isSignedIn() && request.auth.token.email != null;
+    }
+
+    function getUserDoc(email) {
+      return get(/databases/$(database)/documents/users/$(email)).data;
+    }
+
+    function existsUserDoc(email) {
+      return exists(/databases/$(database)/documents/users/$(email));
+    }
+
+    function isActiveUser() {
+      return hasEmail() &&
+             existsUserDoc(request.auth.token.email.lower()) &&
+             getUserDoc(request.auth.token.email.lower()).isActive == true &&
+             getUserDoc(request.auth.token.email.lower()).status == "active";
+    }
+
+    function hasRole(roleList) {
+      return isActiveUser() && getUserDoc(request.auth.token.email.lower()).role in roleList;
+    }
+
+    function isAdmin() {
+      return hasEmail() &&
+             existsUserDoc(request.auth.token.email.lower()) &&
+             getUserDoc(request.auth.token.email.lower()).role == 'admin' &&
+             getUserDoc(request.auth.token.email.lower()).isActive == true &&
+             getUserDoc(request.auth.token.email.lower()).status == 'active';
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidVehicle(data) {
+      return data.name is string && data.name.size() <= 100 &&
+             data.category is string && data.category.size() <= 100 &&
+             data.coverImageUrl is string && data.coverImageUrl.size() <= 2000 &&
+             data.status is string && data.status.size() <= 50 &&
+             data.displayOrder is number;
+    }
+
+    function isValidAlbum(data) {
+      return (data.vehicleId == null || (data.vehicleId is string && data.vehicleId.size() <= 128)) &&
+             data.catalogType is string && data.catalogType.size() <= 50 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.coverImageUrl is string && data.coverImageUrl.size() <= 2000 &&
+             data.displayOrder is number &&
+             data.status is string && data.status.size() <= 50;
+    }
+
+    function isValidImage(data) {
+      return data.vehicleId is string && data.vehicleId.size() <= 128 &&
+             data.catalogType is string && data.catalogType.size() <= 50 &&
+             data.albumIds is list && data.albumIds.size() <= 100 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.imageUrl is string && data.imageUrl.size() <= 2000 &&
+             data.thumbnailUrl is string && data.thumbnailUrl.size() <= 2000 &&
+             data.tags is list && data.tags.size() <= 20 &&
+             data.color is string && data.color.size() <= 100 &&
+             data.version is string && data.version.size() <= 100 &&
+             data.note is string && data.note.size() <= 1000 &&
+             data.status is string && data.status.size() <= 50 &&
+             data.visibility is string && data.visibility.size() <= 50;
+    }
+
+    function isValidUser(data) {
+      return (!data.keys().contains('email') || (data.email is string && data.email.size() <= 254)) &&
+             data.displayName is string && data.displayName.size() <= 100 &&
+             data.role is string && data.role in ['admin', 'edit', 'user'] &&
+             (!data.keys().contains('phone') || (data.phone is string && data.phone.size() <= 50)) &&
+             (!data.keys().contains('status') || (data.status is string && data.status.size() <= 50)) &&
+             (!data.keys().contains('isActive') || data.isActive is bool) &&
+             (!data.keys().contains('companyId') || (data.companyId is string && data.companyId.size() <= 128)) &&
+             (!data.keys().contains('companyCode') || (data.companyCode is string && data.companyCode.size() <= 50)) &&
+             (!data.keys().contains('companyName') || (data.companyName is string && data.companyName.size() <= 200));
+    }
+
+    function isValidSharedCollection(data) {
+      return data.shareId is string && data.shareId.size() <= 128 &&
+             data.title is string && data.title.size() <= 200 &&
+             (data.vehicleId == null || (data.vehicleId is string && data.vehicleId.size() <= 128)) &&
+             (data.vehicleName == null || (data.vehicleName is string && data.vehicleName.size() <= 200)) &&
+             (data.albumId == null || (data.albumId is string && data.albumId.size() <= 128)) &&
+             (data.albumName == null || (data.albumName is string && data.albumName.size() <= 200)) &&
+             data.imageIds is list && data.imageIds.size() <= 40 &&
+             data.images is list && data.images.size() <= 40 &&
+             data.createdBy is string && data.createdBy.size() <= 128 &&
+             data.createdByEmail is string && data.createdByEmail.size() <= 254 &&
+             (!data.keys().contains('consultantName') || (data.consultantName is string && data.consultantName.size() <= 150)) &&
+             (!data.keys().contains('consultantPhone') || (data.consultantPhone is string && data.consultantPhone.size() <= 50)) &&
+             (!data.keys().contains('consultantEmail') || (data.consultantEmail is string && data.consultantEmail.size() <= 254)) &&
+             (!data.keys().contains('shareMode') || (data.shareMode is string && data.shareMode.size() <= 50)) &&
+             (!data.keys().contains('imageCount') || data.imageCount is number) &&
+             (!data.keys().contains('maxImageLimit') || data.maxImageLimit is number) &&
+             (!data.keys().contains('companyId') || (data.companyId is string && data.companyId.size() <= 128)) &&
+             (!data.keys().contains('companyCode') || (data.companyCode is string && data.companyCode.size() <= 50)) &&
+             (!data.keys().contains('companyName') || (data.companyName is string && data.companyName.size() <= 200)) &&
+             (!data.keys().contains('companyLogoUrl') || (data.companyLogoUrl is string && data.companyLogoUrl.size() <= 2000)) &&
+             (!data.keys().contains('companyAddress') || (data.companyAddress is string && data.companyAddress.size() <= 1000)) &&
+             (!data.keys().contains('companyHotline') || (data.companyHotline is string && data.companyHotline.size() <= 50)) &&
+             (!data.keys().contains('companyZaloUrl') || (data.companyZaloUrl is string && data.companyZaloUrl.size() <= 2000)) &&
+             data.createdAt is timestamp &&
+             data.expiresAt is timestamp &&
+             data.isActive is bool;
+    }
+
+    function isValidCompany(data) {
+      return data.code is string && data.code.size() <= 50 &&
+             data.name is string && data.name.size() <= 150 &&
+             data.fullName is string && data.fullName.size() <= 250 &&
+             data.address is string && data.address.size() <= 500 &&
+             data.logoUrl is string && data.logoUrl.size() <= 2000 &&
+             (!data.keys().contains('logoPath') || (data.logoPath is string && data.logoPath.size() <= 1000)) &&
+             (!data.keys().contains('logoUpdatedAt') || data.logoUpdatedAt == null || data.logoUpdatedAt is timestamp) &&
+             (!data.keys().contains('createdAt') || data.createdAt is number || data.createdAt is timestamp) &&
+             (!data.keys().contains('updatedAt') || data.updatedAt is number || data.updatedAt is timestamp) &&
+             data.hotline is string && data.hotline.size() <= 50 &&
+             data.zaloUrl is string && data.zaloUrl.size() <= 2000 &&
+             data.status is string && data.status in ['active', 'inactive'] &&
+             data.displayOrder is number;
+    }
+
+    // --- COLLECTION ACCESS RULES ---
+
+    match /vehicles/{vehicleId} {
+      allow read: if isActiveUser();
+      allow create, update: if hasRole(['admin', 'edit']) && isValidVehicle(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /albums/{albumId} {
+      allow read: if isActiveUser();
+      allow create, update: if hasRole(['admin', 'edit']) && isValidAlbum(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /images/{imageId} {
+      allow read: if isActiveUser();
+      allow create, update: if hasRole(['admin', 'edit']) && isValidImage(request.resource.data);
+      allow delete: if hasRole(['admin', 'edit']);
+    }
+
+    match /users/{userId} {
+      // 1. Any logged-in user can read their own user document (even if it does not exist yet)
+      allow get: if isSignedIn() && (request.auth.token.email != null && userId == request.auth.token.email.lower());
+
+      // 2. Any logged-in user can create their own initial document if their email is cat.keylife@gmail.com
+      allow create: if isSignedIn() && 
+                    (userId == 'cat.keylife@gmail.com' || (request.auth.token.email != null && request.auth.token.email.lower() == 'cat.keylife@gmail.com'));
+
+      // 3. Admin user can manage (read, list, create, update, delete) any user document
+      allow list, delete: if isAdmin();
+      allow create, update: if isAdmin() && isValidUser(request.resource.data);
+    }
+
+    match /system/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /companies/{companyId} {
+      // Public readable, only admin writable
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCompany(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /sharedCollections/{shareId} {
+      allow get: if resource.data.isActive == true || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isActiveUser() && isValidSharedCollection(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    match /deletedUsers/{archiveId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}

@@ -1,0 +1,86 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // --- REUSABLE STORAGE HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasEmail() {
+      return isSignedIn() && request.auth.token.email != null;
+    }
+
+    function getUserData(email) {
+      return firestore.get(/databases/ai-studio-9c71fcf7-98e6-4588-bb67-a9f7b55b4a77/documents/users/$(email)).data;
+    }
+
+    function existsUserDoc(email) {
+      return firestore.exists(/databases/ai-studio-9c71fcf7-98e6-4588-bb67-a9f7b55b4a77/documents/users/$(email));
+    }
+
+    function isActiveUser() {
+      return hasEmail() &&
+             existsUserDoc(request.auth.token.email.lower()) &&
+             (getUserData(request.auth.token.email.lower()).isActive == true || 
+              (getUserData(request.auth.token.email.lower()).keys().contains('status') && 
+               getUserData(request.auth.token.email.lower()).status == "active"));
+    }
+
+    function hasUploadRole() {
+      return isActiveUser() && 
+             (getUserData(request.auth.token.email.lower()).role == "admin" ||
+              getUserData(request.auth.token.email.lower()).role == "edit");
+    }
+
+    function hasDeleteRole() {
+      return isActiveUser() && 
+             (getUserData(request.auth.token.email.lower()).role == "admin" ||
+              getUserData(request.auth.token.email.lower()).role == "edit");
+    }
+
+    // Validate if the incoming file is a valid image under 8MB
+    function isValidImage(contentType, size) {
+      return contentType.matches('image/.*') && size < 8 * 1024 * 1024;
+    }
+
+    function isAdminUser() {
+      return isActiveUser() && 
+             getUserData(request.auth.token.email.lower()).role == "admin";
+    }
+
+    match /{allPaths=**} {
+      allow read: if isActiveUser();
+    }
+
+    match /company-logos/{companyCode}/{fileName} {
+      allow read: if true;
+      allow create, update: if isAdminUser() && isValidImage(request.resource.contentType, request.resource.size);
+      allow delete: if isAdminUser();
+    }
+
+    match /sales-gallery/{allPaths=**} {
+      allow create, update: if hasUploadRole() && isValidImage(request.resource.contentType, request.resource.size);
+      allow delete: if hasDeleteRole();
+    }
+
+    match /vehicle-covers/{allPaths=**} {
+      allow create, update: if hasUploadRole() && isValidImage(request.resource.contentType, request.resource.size);
+      allow delete: if hasDeleteRole();
+    }
+
+    match /vehicle-albums/{allPaths=**} {
+      allow create, update: if hasUploadRole() && isValidImage(request.resource.contentType, request.resource.size);
+      allow delete: if hasDeleteRole();
+    }
+
+    match /albums/{allPaths=**} {
+      allow create, update: if hasUploadRole() && isValidImage(request.resource.contentType, request.resource.size);
+      allow delete: if hasDeleteRole();
+    }
+
+    match /images/{allPaths=**} {
+      allow create, update: if hasUploadRole() && isValidImage(request.resource.contentType, request.resource.size);
+      allow delete: if hasDeleteRole();
+    }
+  }
+}
